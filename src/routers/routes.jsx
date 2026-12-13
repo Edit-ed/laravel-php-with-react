@@ -1,7 +1,6 @@
 import { createBrowserRouter } from "react-router";
 import App from "../App";
 import Notes from "../pages/Notes";
-import NotesItem from "../components/NotesItem";
 
 const routes = createBrowserRouter([
     {
