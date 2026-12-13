@@ -7,6 +7,7 @@ import NotesItem from "../components/NotesItem";
 import { NotesPostAPI } from "../api/NotesPostAPI";
 import Button from "../components/Button";
 import { NotesPatchAPI } from "../api/NotesPatchAPI";
+import { NotesDeleteAPI } from "../api/NotesDeleteAPI";
 
 export default function Notes() {
   const { id } = useParams();
@@ -45,8 +46,8 @@ export default function Notes() {
   // post a note
   async function handleCreate(data) {
     try {
-      const newNote = await NotesPostAPI(data);
-      setNotes((prev) => [newNote, ...prev]);
+      await NotesPostAPI(data);
+      setNotes(await NotesListAPI());
       nav("/");
     } catch (err) {
       throw new Error(err);
@@ -60,6 +61,16 @@ export default function Notes() {
       nav("/");
     } catch (err) {
       throw new Error(err);
+    }
+  }
+  async function handleDelete(id) {
+    try {
+      await NotesDeleteAPI(id);
+      setNotes(await NotesListAPI());
+      setSelected(null)
+      nav("/")
+    } catch (err) {
+      throw new Error(err)
     }
   }
 
@@ -80,7 +91,7 @@ export default function Notes() {
           note={selected}
           onBack={() => nav("/")}
           onSave={(data) => handleUpdate(id, data)}
-          onDelete={() => console.log("delete", id)}
+          onDelete={() => handleDelete(id)}
         />
       )}
 
