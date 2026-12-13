@@ -6,6 +6,7 @@ import { NotesRetrieveAPI } from "../api/NotesRetrieveAPI";
 import NotesItem from "../components/NotesItem";
 import { NotesPostAPI } from "../api/NotesPostAPI";
 import Button from "../components/Button";
+import { NotesPatchAPI } from "../api/NotesPatchAPI";
 
 export default function Notes() {
   const { id } = useParams();
@@ -43,14 +44,25 @@ export default function Notes() {
 
   // post a note
   async function handleCreate(data) {
-    try{
+    try {
       const newNote = await NotesPostAPI(data);
-      setNotes((prev) => [newNote, ...prev])
-      nav("/")
+      setNotes((prev) => [newNote, ...prev]);
+      nav("/");
     } catch (err) {
-      throw new Error(err)
+      throw new Error(err);
     }
   }
+  async function handleUpdate(id, data) {
+    try {
+      await NotesPatchAPI(id, data);
+      setNotes(await NotesListAPI());
+      setSelected(null)
+      nav("/");
+    } catch (err) {
+      throw new Error(err);
+    }
+  }
+
   return (
     <main className="flex min-h-screen flex-wrap content-start gap-4 bg-stone-100 p-6">
       {!id &&
@@ -62,12 +74,12 @@ export default function Notes() {
           />
         ))}
 
-      {id && selected && String(selected.id) === id &&  (
+      {id && selected && String(selected.id) === id && (
         <NotesItem
           key={selected.id}
           note={selected}
           onBack={() => nav("/")}
-          onSave={(data) => console.log("save", data)}
+          onSave={(data) => handleUpdate(id, data)}
           onDelete={() => console.log("delete", id)}
         />
       )}
