@@ -1,8 +1,9 @@
 import React from "react";
+import Button from "./Button";
 
-export default function NotesCard({ note }) {
+export default function NotesCard({ note, setId }) {
   return (
-    <div className="flex h-64 w-56 flex-col overflow-hidden rounded-md border-t-8 border-t-red-400 bg-yellow-50 text-slate-800 shadow-md">
+    <Button variant="card" onClick={setId}>
       <h2 className="truncate border-b border-red-300 px-3 py-2 text-lg font-semibold">
         {note.title}
       </h2>
@@ -11,6 +12,6 @@ export default function NotesCard({ note }) {
           {note.content}
         </p>
       </div>
-    </div>
+    </Button>
   );
 }
