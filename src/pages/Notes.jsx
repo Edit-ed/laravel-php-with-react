@@ -57,7 +57,7 @@ export default function Notes() {
     try {
       await NotesPatchAPI(id, data);
       setNotes(await NotesListAPI());
-      setSelected(null)
+      setSelected(null);
       nav("/");
     } catch (err) {
       throw new Error(err);
@@ -67,23 +67,26 @@ export default function Notes() {
     try {
       await NotesDeleteAPI(id);
       setNotes(await NotesListAPI());
-      setSelected(null)
-      nav("/")
+      setSelected(null);
+      nav("/");
     } catch (err) {
-      throw new Error(err)
+      throw new Error(err);
     }
   }
 
   return (
-    <main className="flex min-h-screen flex-wrap content-start gap-4 bg-stone-100 p-6">
-      {!id &&
-        notes.map((note) => (
-          <NotesCard
-            key={note.id}
-            note={note}
-            setId={() => nav(`/notes/${note.id}/`)}
-          />
-        ))}
+    <main className="flex min-h-screen flex-wrap content-start gap-4 bg-stone-100 p-6 justify-center">
+      {!id && (
+        <div className="grid w-full grid-cols-[repeat(auto-fill,14rem)] content-start justify-center gap-4">
+          {notes.map((note) => (
+            <NotesCard
+              key={note.id}
+              note={note}
+              setId={() => nav(`/notes/${note.id}/`)}
+            />
+          ))}
+        </div>
+      )}
 
       {id && selected && String(selected.id) === id && (
         <NotesItem
