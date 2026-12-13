@@ -29,7 +29,11 @@ export default function NotesItem({ note, onSave, onDelete, onBack }) {
       <div className="flex gap-2 border-t border-slate-200 p-3">
         <Button onClick={onBack}>Back</Button>
         <div className="ml-auto flex gap-2">
-          <Button variant="danger" onClick={onDelete}>Delete</Button>
+          {onDelete && (
+            <Button variant="danger" onClick={onDelete}>
+              Delete
+            </Button>
+          )}
           <Button type="submit">Save</Button>
         </div>
       </div>
