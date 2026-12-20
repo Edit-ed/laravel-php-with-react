@@ -10,12 +10,16 @@ class NoteController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         // retrieve all notes
-        $notes= Note::latest()->get();
+        $query = Note::with('categories')->latest();
 
-        return response()->json($notes);
+        if ($request->category) {
+            $query->whereHas('categories', fn($q) => $q->where('categories.id', $request->category));
+        }
+
+        return $query->get();
     }
 
     /**
@@ -24,10 +28,16 @@ class NoteController extends Controller
     public function store(Request $request)
     {
         // store a note
-        $validated=$request->validate([ 'title'=>'required|string|max:255', 'content'=>'nullable|string',]);
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'content' => 'nullable|string',
+            'category_ids' => 'array',
+            'category_ids.*' => 'exists:categories,id',
+        ]);
         $note = Note::create($validated);
+        $note->categories()->sync($request->category_ids ?? []);
 
-        return response()->json($note, 201);
+        return response()->json($note->load('categories'), 201);
     }
 
     /**
@@ -38,7 +48,7 @@ class NoteController extends Controller
         // retrieve one note
         // NOTE: The id is already store in Note $note throught route model binding,similar to get_object_or_404 in Django. 
         // GET /api/notes/{id} <- the id is in $note
-        return response()->json($note);
+        return $note->load('categories');
     }
 
     /**
@@ -48,11 +58,16 @@ class NoteController extends Controller
     {
         // update a note
         $validated = $request->validate([
-            'title'=>'sometimes|nullable|string|max:255',
-            'content'=>'nullable|string',
+            'title' => 'sometimes|nullable|string|max:255',
+            'content' => 'nullable|string',
+            'category_ids' => 'array',
+            'category_ids.*' => 'exists:categories,id',
         ]);
         $note->update($validated);
-        return response()->json($note);
+        if ($request->has('category_ids')) {
+            $note->categories()->sync($request->category_ids ?? []);
+        }
+        return response()->json($note->load('categories'));
     }
 
     /**
