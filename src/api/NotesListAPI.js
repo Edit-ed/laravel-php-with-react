@@ -1,7 +1,8 @@
 import { BASE_URL } from "./config";
 
-export async function NotesListAPI() {
-    const res = await fetch(BASE_URL, {
+export async function NotesListAPI(categoryId) {
+    const url = categoryId ? `${BASE_URL}?category=${categoryId}` : BASE_URL
+    const res = await fetch(url, {
         method: "GET",
         headers: {Accept: "application/json"},
     })

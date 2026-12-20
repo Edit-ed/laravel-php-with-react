@@ -8,6 +8,9 @@ import { NotesPostAPI } from "../api/NotesPostAPI";
 import Button from "../components/Button";
 import { NotesPatchAPI } from "../api/NotesPatchAPI";
 import { NotesDeleteAPI } from "../api/NotesDeleteAPI";
+import { CategoriesListAPI } from "../api/CategoriesListAPI";
+import CategoryFilter from "../components/CategoryFilter";
+import { CategoriesPostAPI } from "../api/CategoriesPostAPI";
 
 export default function Notes() {
   const { id } = useParams();
@@ -15,19 +18,49 @@ export default function Notes() {
 
   const [selected, setSelected] = useState(null);
   const [notes, setNotes] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [categoryFilter, setCategoryFilter] = useState("");
+
+  // helper methods
+  async function resolveCategoryIds(data) {
+    const name = data.newName.trim();
+    if (!name) return data.category_ids;
+
+    const existing = categories.find(
+      (c) => c.name.toLowerCase() === name.toLowerCase(),
+    );
+    if (existing) return [...new Set([...data.category_ids, existing.id])];
+
+    const created = await CategoriesPostAPI({ name, color: data.newColor });
+    setCategories(await CategoriesListAPI());
+    return [...data.category_ids, created.id];
+  }
+
+  // loading categories
+  useEffect(() => {
+    async function loadCategories() {
+      try {
+        const data = await CategoriesListAPI();
+        setCategories(data);
+      } catch (err) {
+        throw new Error(err);
+      }
+    }
+    loadCategories();
+  }, []);
 
   // loading all notes
   useEffect(() => {
     async function loadNotes() {
       try {
-        const data = await NotesListAPI();
+        const data = await NotesListAPI(categoryFilter);
         setNotes(data);
       } catch (err) {
         throw new Error(err);
       }
     }
     loadNotes();
-  }, []);
+  }, [categoryFilter]);
 
   // get a single note
   useEffect(() => {
@@ -46,8 +79,13 @@ export default function Notes() {
   // post a note
   async function handleCreate(data) {
     try {
-      await NotesPostAPI(data);
-      setNotes(await NotesListAPI());
+      const body = {
+        title: data.title,
+        content: data.content,
+        category_ids: await resolveCategoryIds(data),
+      };
+      await NotesPostAPI(body);
+      setNotes(await NotesListAPI(categoryFilter));
       nav("/");
     } catch (err) {
       throw new Error(err);
@@ -55,8 +93,13 @@ export default function Notes() {
   }
   async function handleUpdate(id, data) {
     try {
-      await NotesPatchAPI(id, data);
-      setNotes(await NotesListAPI());
+      const body = {
+        title: data.title,
+        content: data.content,
+        category_ids: await resolveCategoryIds(data),
+      };
+      await NotesPatchAPI(id, body);
+      setNotes(await NotesListAPI(categoryFilter));
       setSelected(null);
       nav("/");
     } catch (err) {
@@ -66,7 +109,7 @@ export default function Notes() {
   async function handleDelete(id) {
     try {
       await NotesDeleteAPI(id);
-      setNotes(await NotesListAPI());
+      setNotes(await NotesListAPI(categoryFilter));
       setSelected(null);
       nav("/");
     } catch (err) {
@@ -77,15 +120,22 @@ export default function Notes() {
   return (
     <main className="flex min-h-screen flex-wrap content-start gap-4 bg-stone-100 p-6 justify-center">
       {!id && (
-        <div className="grid w-full grid-cols-[repeat(auto-fill,14rem)] content-start justify-center gap-4">
-          {notes.map((note) => (
-            <NotesCard
-              key={note.id}
-              note={note}
-              setId={() => nav(`/notes/${note.id}/`)}
-            />
-          ))}
-        </div>
+        <>
+          <CategoryFilter
+            categories={categories}
+            selected={categoryFilter}
+            onSelect={setCategoryFilter}
+          />
+          <div className="grid w-full grid-cols-[repeat(auto-fill,14rem)] content-start justify-center gap-4">
+            {notes.map((note) => (
+              <NotesCard
+                key={note.id}
+                note={note}
+                setId={() => nav(`/notes/${note.id}/`)}
+              />
+            ))}
+          </div>
+        </>
       )}
 
       {id && selected && String(selected.id) === id && (
@@ -95,6 +145,7 @@ export default function Notes() {
           onBack={() => nav("/")}
           onSave={(data) => handleUpdate(id, data)}
           onDelete={() => handleDelete(id)}
+          categories={categories}
         />
       )}
 
@@ -103,8 +154,12 @@ export default function Notes() {
           note={{ title: "", content: "" }}
           onBack={() => nav("/")}
           onSave={handleCreate}
+          categories={categories}
         />
       )}
+      {/* <Button onClick={()=>console.log(notes)}>
+        TEST here
+      </Button> */}
     </main>
   );
 }

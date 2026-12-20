@@ -12,6 +12,17 @@ export default function NotesCard({ note, setId }) {
           {note.content}
         </p>
       </div>
+      <div className="flex flex-wrap gap-1 px-3 pb-2">
+        {note.categories?.map((c) => (
+          <span
+            key={c.id}
+            style={{ backgroundColor: c.color }}
+            className="rounded-full px-2 py-0.5 text-xs text-white"
+          >
+            {c.name}
+          </span>
+        ))}
+      </div>
     </Button>
   );
 }
